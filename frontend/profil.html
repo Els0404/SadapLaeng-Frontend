@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profil Saya - SadapLaeng</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --brand-red: #d32f2f;
+        --brand-yellow: #ffc107;
+      }
+      .profile-label {
+        font-weight: bold;
+        color: #6c757d;
+        font-size: 0.85rem;
+        margin-bottom: 0;
+      }
+      .profile-value {
+        font-size: 1rem;
+        font-weight: 500;
+        margin-bottom: 1rem;
+        color: #212529;
+      }
+    </style>
+  </head>
+  <body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm mb-4">
+      <div class="container">
+        <a
+          class="navbar-brand fw-bold"
+          style="color: var(--brand-red)"
+          href="katalog-menu.html"
+        >
+          Sadap<span style="color: var(--brand-yellow)">Laeng</span>
+        </a>
+        <div class="d-flex align-items-center">
+          <button
+            onclick="window.history.back()"
+            class="btn btn-outline-secondary btn-sm fw-bold"
+          >
+            Kembali
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+          <div
+            class="card shadow-sm border-0"
+            style="border-top: 4px solid var(--brand-red)"
+          >
+            <div class="card-header bg-white fw-bold py-3 text-center fs-5">
+              Informasi Profil
+            </div>
+            <div class="card-body p-4">
+              <div id="viewMode">
+                <p class="profile-label">Nama Lengkap</p>
+                <p class="profile-value" id="viewName">-</p>
+
+                <p class="profile-label">Email</p>
+                <p class="profile-value" id="viewEmail">-</p>
+
+                <p class="profile-label">No. Telepon / Identitas</p>
+                <p class="profile-value" id="viewCustNo">-</p>
+
+                <p class="profile-label">Tempat Lahir</p>
+                <p class="profile-value" id="viewBirthPlace">-</p>
+
+                <p class="profile-label">Tanggal Lahir</p>
+                <p class="profile-value" id="viewBirthDate">-</p>
+
+                <p class="profile-label">Jenis Kelamin</p>
+                <p class="profile-value" id="viewGender">-</p>
+
+                <button
+                  id="btnEdit"
+                  class="btn w-100 fw-bold mt-3"
+                  style="background-color: var(--brand-yellow); color: #b71c1c"
+                >
+                  EDIT PROFIL
+                </button>
+              </div>
+
+              <form id="profileForm" class="d-none">
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">Nama Lengkap</label>
+                  <input type="text" class="form-control" id="name" required />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">Email</label>
+                  <input
+                    type="email"
+                    class="form-control"
+                    id="email"
+                    required
+                  />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-bold"
+                    >No. Telepon / Identitas</label
+                  >
+                  <input type="text" class="form-control" id="cust_no" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">Tempat Lahir</label>
+                  <input type="text" class="form-control" id="birthPlace" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">Tanggal Lahir</label>
+                  <input type="date" class="form-control" id="birthDate" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">Jenis Kelamin</label>
+                  <select class="form-select" id="gender">
+                    <option value="Laki-laki">Laki-laki</option>
+                    <option value="Perempuan">Perempuan</option>
+                  </select>
+                </div>
+                <div class="mb-3" id="passwordGroup">
+                  <label class="form-label small fw-bold"
+                    >Password Baru
+                    <span class="text-muted fw-normal"
+                      >(Kosongkan jika tidak ganti)</span
+                    ></label
+                  >
+                  <input type="password" class="form-control" id="password" />
+                </div>
+                <hr />
+                <div class="d-flex gap-2">
+                  <button
+                    type="button"
+                    id="btnCancel"
+                    class="btn btn-light w-50 fw-bold border"
+                  >
+                    BATAL
+                  </button>
+                  <button
+                    type="submit"
+                    class="btn w-50 fw-bold text-white"
+                    style="background-color: var(--brand-red)"
+                  >
+                    SIMPAN
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const token = localStorage.getItem("token");
+      const role = localStorage.getItem("user_role");
+
+      if (!token) window.location.replace("index.html");
+
+      async function loadProfile() {
+        const res = await fetch("http://localhost:5000/profile", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const result = await res.json();
+        const user = result.data;
+
+        const nameVal = user.name || "";
+        const emailVal = user.email || "";
+        const custNoVal = user.no || "";
+        const birthPlaceVal = user.birthPlace || "";
+        const birthDateVal = user.birthDate ? user.birthDate.split("T")[0] : "";
+        const genderVal = user.gender || "Pria";
+
+        document.getElementById("viewName").textContent = nameVal || "-";
+        document.getElementById("viewEmail").textContent = emailVal || "-";
+        document.getElementById("viewCustNo").textContent = custNoVal || "-";
+        document.getElementById("viewBirthPlace").textContent =
+          birthPlaceVal || "-";
+        document.getElementById("viewBirthDate").textContent =
+          birthDateVal || "-";
+        document.getElementById("viewGender").textContent = genderVal || "-";
+
+        document.getElementById("name").value = nameVal;
+        document.getElementById("email").value = emailVal;
+        document.getElementById("cust_no").value = custNoVal;
+        document.getElementById("birthPlace").value = birthPlaceVal;
+        document.getElementById("birthDate").value = birthDateVal;
+        document.getElementById("gender").value = genderVal;
+
+        if (role === "Admin" || role === "Superadmin") {
+          document.getElementById("passwordGroup").classList.add("d-none");
+        }
+      }
+
+      document.getElementById("btnEdit").addEventListener("click", () => {
+        document.getElementById("viewMode").classList.add("d-none");
+        document.getElementById("profileForm").classList.remove("d-none");
+      });
+
+      document.getElementById("btnCancel").addEventListener("click", () => {
+        document.getElementById("profileForm").classList.add("d-none");
+        document.getElementById("viewMode").classList.remove("d-none");
+        loadProfile();
+      });
+
+      document
+        .getElementById("profileForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const payload = {
+            name: document.getElementById("name").value,
+            email: document.getElementById("email").value,
+            cust_no: document.getElementById("cust_no").value,
+            birthPlace: document.getElementById("birthPlace").value,
+            birthDate: document.getElementById("birthDate").value,
+            gender: document.getElementById("gender").value,
+            password: document.getElementById("password").value,
+          };
+
+          const res = await fetch("http://localhost:5000/profile/edit", {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify(payload),
+          });
+
+          if (res.ok) {
+            alert("Profil berhasil diperbarui!");
+            location.reload();
+          } else {
+            const errorData = await res.json();
+            alert(
+              "Gagal memperbarui profil: " +
+                (errorData.error || "Kesalahan server"),
+            );
+          }
+        });
+
+      loadProfile();
+    </script>
+  </body>
+</html>
